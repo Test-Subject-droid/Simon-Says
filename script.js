@@ -19,8 +19,10 @@ let btns = ["green","red","yellow","blue"];
 
 let started = false;
 let level = 0;
+let acceptingInput = false;
 
 let h2 = document.querySelector('h2');
+let body = document.querySelector('body');
 
 document.addEventListener("keypress" , function () {
     // console.log("Key Pressed");
@@ -62,9 +64,18 @@ function levelUp() {
     // console.log(randBtn);
 
     gameSeq.push(randColor);
-    console.log(gameSeq)
+    console.log(gameSeq);
+
+    // Disable input during animation
+    acceptingInput = false;
+
     // flash on choosing random button
     gameFlash(randBtn);
+
+    // Enable input after flash completes
+    setTimeout(() => {
+        acceptingInput = true;
+    }, 250);
 }
 
 // Button Event Listners
@@ -74,26 +85,27 @@ function checkAns(idx) {
 
     if(userSeq[idx] == gameSeq[idx]){
         if(userSeq.length == gameSeq.length){
+            acceptingInput = false; // Prevent clicks while waiting for next level
             setTimeout(levelUp , 1000);
         }
     } else {
         h2.innerHTML = `Game Over! Your Score was <b>${level}</b> <br> Press Any Key to Start`;
-        document.querySelector("body").style.backgroundColor = "red";
+        body.style.backgroundColor = "red";
         setTimeout(function () {
-            document.querySelector("body").style.backgroundColor = "white";
-        },150)
+            body.style.backgroundColor = "white";
+        },150);
         resetGame();
     }
-
-
 }
 
 function btnPress(){
+    if (!started || !acceptingInput) return;
+
     let btn = this;
     // console.log(btn);
     userFlash(btn);
 
-    userColor = btn.getAttribute("id");
+    let userColor = btn.getAttribute("id");
     console.log(`User Entered ${userColor}`);
     userSeq.push(userColor);
 
@@ -102,13 +114,34 @@ function btnPress(){
 
 let allBtns = document.querySelectorAll('.btn');
 
-for (btn of allBtns){
+for (let btn of allBtns){
     btn.addEventListener("click" , btnPress)
-};
+}
 
 function resetGame() {
     started = false;
     gameSeq = [];
     userSeq = [];
     level = 0;
+    acceptingInput = false;
+}
+
+// Ensure the module can be tested
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+        levelUp,
+        checkAns,
+        btnPress,
+        resetGame,
+        gameFlash,
+        userFlash,
+        getGameState: () => ({ gameSeq, userSeq, started, level, acceptingInput }),
+        setGameState: (state) => {
+            if (state.gameSeq !== undefined) gameSeq = state.gameSeq;
+            if (state.userSeq !== undefined) userSeq = state.userSeq;
+            if (state.started !== undefined) started = state.started;
+            if (state.level !== undefined) level = state.level;
+            if (state.acceptingInput !== undefined) acceptingInput = state.acceptingInput;
+        }
+    };
 }
