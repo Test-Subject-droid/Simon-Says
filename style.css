@@ -3,11 +3,19 @@ body{
 }
 
 .btn{
-    height: 200px;
-    width: 200px;
+    height: 20vw;
+    width: 20vw;
+    max-height: 200px;
+    max-width: 200px;
+    min-height: 100px;
+    min-width: 100px;
     border-radius: 20%;
     border: 10px solid black;
-    margin: 2.5rem;
+    margin: 5%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .btn-container{
